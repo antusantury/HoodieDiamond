@@ -1,0 +1,66 @@
+config:
+  target: 'http://localhost:3000'
+  phases:
+    - duration: 60
+      arrivalRate: 10
+      name: "Warm up phase"
+    - duration: 120
+      arrivalRate: 50
+      name: "Load phase"
+    - duration: 60
+      arrivalRate: 100
+      name: "Stress phase"
+    - duration: 30
+      arrivalRate: 200
+      name: "Peak load phase"
+  defaults:
+    headers:
+      Content-Type: 'application/json'
+
+scenarios:
+  - name: "User registration and login"
+    weight: 20
+    flow:
+      - post:
+          url: "/api/users/register"
+          json:
+            username: "testuser_{{ $randomInt }}"
+            email: "test{{ $randomInt }}@example.com"
+            password: "password123"
+      - post:
+          url: "/api/users/login"
+          json:
+            identifier: "testuser_{{ $randomInt }}"
+            password: "password123"
+
+  - name: "Slot game play"
+    weight: 40
+    flow:
+      - post:
+          url: "/api/games/slots"
+          json:
+            betAmount: 10
+            clientSeed: "client_seed_{{ $randomInt }}"
+
+  - name: "Case opening"
+    weight: 25
+    flow:
+      - post:
+          url: "/api/games/cases"
+          json:
+            caseId: "case_1"
+            betAmount: 100
+
+  - name: "Marketplace browsing"
+    weight: 10
+    flow:
+      - get:
+          url: "/api/marketplace/listings"
+      - get:
+          url: "/api/marketplace/listings?page=2&limit=20"
+
+  - name: "User profile access"
+    weight: 5
+    flow:
+      - get:
+          url: "/api/users/profile"
